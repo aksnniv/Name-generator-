@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name Generator</title>
+<style>
+  :root {
+    --ink: #1c1b19;
+    --muted: #8a857c;
+    --rule: #e4e0d8;
+    --paper: #fbfaf7;
+    --accent: #7a2e1f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: Georgia, "Times New Roman", Times, serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 38rem;
+    margin: 0 auto;
+    padding: 4.5rem 1.5rem 3rem;
+  }
+  h1 {
+    font-weight: normal;
+    font-size: 2rem;
+    letter-spacing: 0.01em;
+    margin: 0 0 0.25rem;
+  }
+  .lede { color: var(--muted); font-style: italic; margin: 0 0 2.5rem; }
+
+  .controls { display: grid; gap: 1.1rem; margin-bottom: 2rem; }
+  .row { display: flex; align-items: baseline; gap: 1.25rem; flex-wrap: wrap; }
+  .label {
+    width: 5.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .choice {
+    font: inherit;
+    font-size: 1.05rem;
+    background: none;
+    border: 0;
+    padding: 0 0 2px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+  }
+  .choice:hover { color: var(--ink); }
+  .choice[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .choice:focus-visible, #generate:focus-visible, .name:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 3px;
+  }
+  .check { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); cursor: pointer; font-size: 1.05rem; }
+  .check input { accent-color: var(--ink); margin: 0; }
+
+  #generate {
+    font: inherit;
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    color: var(--paper);
+    background: var(--ink);
+    border: 0;
+    padding: 0.7rem 1.6rem;
+    cursor: pointer;
+    margin: 0.5rem 0 2.25rem;
+  }
+  #generate:hover { background: var(--accent); }
+
+  ol#names { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  ol#names li { border-bottom: 1px solid var(--rule); }
+  .name {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    width: 100%;
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    padding: 0.85rem 0.1rem;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .name .latin { font-size: 1.45rem; }
+  .name .arabic {
+    font-family: "Amiri", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", Georgia, serif;
+    font-size: 1.3rem;
+    color: var(--muted);
+    direction: rtl;
+  }
+  .name:hover .latin { color: var(--accent); }
+  .copied .latin::after {
+    content: "copied";
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-left: 0.75rem;
+    vertical-align: middle;
+  }
+
+  footer {
+    margin-top: 3rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  footer p { margin: 0 0 0.6rem; }
+  footer a { color: inherit; }
+
+  @media (max-width: 30rem) {
+    main { padding-top: 3rem; }
+    .label { width: 100%; }
+    .name { flex-direction: column; gap: 0.1rem; }
+    .name .arabic { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Name Generator</h1>
+  <p class="lede">Real names, drawn from real records.</p>
+
+  <section class="controls" aria-label="Options">
+    <div class="row" role="group" aria-label="Origin">
+      <span class="label">Origin</span>
+      <button class="choice" data-group="origin" data-value="british" aria-pressed="true">British English</button>
+      <button class="choice" data-group="origin" data-value="iraqi" aria-pressed="false">Iraqi</button>
+    </div>
+    <div class="row" role="group" aria-label="Gender">
+      <span class="label">Gender</span>
+      <button class="choice" data-group="gender" data-value="male" aria-pressed="true">Male</button>
+      <button class="choice" data-group="gender" data-value="female" aria-pressed="false">Female</button>
+    </div>
+    <div class="row">
+      <span class="label">Pool</span>
+      <label class="check"><input type="checkbox" id="common"> Common names only</label>
+    </div>
+  </section>
+
+  <button id="generate">Generate</button>
+
+  <ol id="names" aria-live="polite"></ol>
+
+  <footer>
+    <p id="stats"></p>
+    <p>Click a name to copy it.</p>
+    <p>Sources: <a href="https://github.com/philipperemy/name-dataset">names-dataset</a> (first and last names ranked by country),
+      Jörg Michael’s first-name dictionary (via <a href="https://pypi.org/project/gender-guesser/">gender-guesser</a>) and the
+      1990 US Census surname list. Names of non-native origin are filtered out of each list.</p>
+  </footer>
+</main>
+
+<script src="data/british.js"></script>
+<script src="data/iraqi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
